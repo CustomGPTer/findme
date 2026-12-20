@@ -1,0 +1,18 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=Jonathan Jackson, OU=FindMe, O=FindMe, C=GB
+V3.0 Signer: certificate SHA-256 digest: 32a395c2e0b12e040415e1a051e1f91b7663c050614b28c426f88f279d35a927
+V3.0 Signer: certificate SHA-1 digest: 39aa416eef1f9353a29150f4fc29ebc98611e7ad
+V3.0 Signer: certificate MD5 digest: cfbed192971e55de1f73aab0e98fd0d4
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 3072
+V3.0 Signer: public key SHA-256 digest: 30429304ccc81c1376b49615dbdbc478a8d57dff9d33553ca0d1837ee5c160de
+V3.0 Signer: public key SHA-1 digest: ffa48efee51fdf66b0b21ef8c60aab495f4ff391
+V3.0 Signer: public key MD5 digest: ff140c283642bd3b93d72683aa7ab077

@@ -1,0 +1,63 @@
+# FindMe 1.0.1
+
+Privacy by design. Android 10+ (minimum API 29; target API 36).
+
+An independent native Android app for Jonathan Jackson. FindMe obtains GPS coordinates offline and prepares a fixed location message for WhatsApp, SMS, email or the Android share menu. The recipient needs no FindMe app. Google Maps and Waze links, plus copyable coordinates, let the recipient choose how to find the sender. Navigation and messaging apps use their own connections and privacy settings.
+
+## Included behaviour
+
+- Original FindMe logo and vector opening artwork, dark/light/system themes, four accent colours, reduced motion and optional haptics.
+- Precise GPS permission requested when needed. Fresh-fix checks, visible accuracy, low-accuracy warning, no network location provider.
+- Local display name, optional meeting note, optional recipient name for reminders; editable preview before sharing.
+- Message handoff only. FindMe cannot prove delivery; the sender confirms "I sent it" before reminders start.
+- Timed reminders by default: 15-minute interval, one-hour session. No continuous GPS in timed mode. Android may delay inexact alarms.
+- Optional movement reminders: default 250 m from the sent location; at least three accurate samples across 30 seconds, accounting for both fixes' accuracy. User-started foreground service and visible Stop notification.
+- "Have you changed location?" with Share update, Still here and Stop actions. The sender reviews every updated message.
+- AES-GCM encrypted local data with Android Keystore keys, backups/transfer disabled, protected screenshots/recents, optional biometric/device-credential app lock.
+- No location-history database. Active and prepared locations have bounded lifetimes and can be deleted manually. Sent messages cannot be revoked by FindMe.
+- Dynamic/pinnable sharing shortcut and Quick Settings tile. Help describes every setting and limitation.
+- No internet, contacts, SMS reading/sending, background-location or exact-alarm permissions. No ads, accounts, analytics or third-party runtime libraries.
+
+## Build
+
+A conventional Gradle download is not required. The private recovery bundle includes a self-contained Linux x86_64 toolchain, the original FindMe signing certificate and its passwords.
+
+```sh
+python3 tools/test.py
+python3 tools/build.py
+```
+
+Output: `build/FindMe_<version>.apk` (version from the manifest, now 1.0.1).
+
+The separate source archive deliberately excludes private signing material and the large toolchain. Set `FINDME_TOOLCHAIN` to a compatible copy of the supplied toolchain, and restore `private/` from your private recovery bundle to build updates with the same certificate. For pure core tests, the supplied toolchain belongs at `toolchain/`.
+
+Do not change package name `com.jonjackson.findme` or the original signing key when distributing an update. Increase Android versionCode for subsequent releases. Build tools are SDK Build Tools 37.0.0 and Platform 37.2; this does not raise the app's minimum Android requirement.
+
+## Validation
+
+See `docs/VALIDATION.md` and the device evidence files for actual results and remaining device checks. `tools/build_validation.py` builds a separate instrumentation APK; it is not part of the user app and never needs to be installed by ordinary users.
+
+## Permissions
+
+| Permission | Purpose |
+|---|---|
+| Precise/approximate location | GPS fix and optional explicit movement session |
+| Notifications | Reminder prompts and monitoring status on Android 13+ |
+| Foreground service / location service | User-started movement monitoring |
+| Biometric | Optional Android biometric/device-credential app lock |
+| Vibration | Reminder channel and action feedback |
+| Receive boot completed | Clear sessions after restart; never resume tracking silently |
+
+## Ownership and notices
+
+© 2026 Jonathan Jackson. Original FindMe app code and vector artwork are supplied for your use and modification. This delivery makes no trademark exclusivity claim for the name FindMe.
+
+The toolchain retains its own notices and licences. Android is a Google platform. WhatsApp, Waze and Google Maps belong to their respective owners; FindMe is independent and does not bundle their code.
+
+## 1.0.1 (26 November 2026)
+
+- Settings, About: Check for updates and FindMe website (both open https://torusapps.com/findme/), More apps (opens https://torusapps.com/), Privacy policy (https://torusapps.com/privacy/) and Email (hello@torusapps.com). All open in the browser or email app; FindMe itself never goes online.
+- Bottom bar: full width, flat on the bottom edge, icon over label, pill behind the selected icon.
+- Adaptive launcher icon with a themed (monochrome) layer.
+- Fixes: Custom distance from the list opens the distance box; saved custom distances show their metres; theme, accent and session length labels; accent picker ticks the current colour; minutes remaining rounds up; "Developed by Jonathan Jackson ©".
+- `tools/screens/` is a Gradle wrapper with a Robolectric test that draws every screen for the website (`gradle :app:testDebugUnitTest --tests "*ShotsTest"`, pictures in `app/build/shots`). It is not part of the app build.

@@ -1,0 +1,6 @@
+Serving...
+Performing Incremental Install
+Unknown command: install-incremental
+Performing Streamed Install
+adb: failed to install /workspace/scratch/1647bd1454e1/FindMe/build/validation/FindMe_Validation.apk: cmd: Failure calling service package: Broken pipe (32)
+

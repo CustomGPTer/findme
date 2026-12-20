@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// FindMe – Copyright (C) 2026 Jonathan Jackson – torusapps.com
+// Forks must keep the torusapps.com credit. See NOTICE.
+package com.jonjackson.findme;
+import android.app.*;import android.content.*;import android.content.pm.ServiceInfo;import android.location.*;import android.os.*;import org.json.JSONObject;
+public class MovementService extends Service implements LocationListener {
+ public static volatile boolean running=false;
+ private LocationManager lm;private final Handler handler=new Handler(Looper.getMainLooper());private final Core.MovementGate gate=new Core.MovementGate();private String id="";private long lastFix=-1;
+ private final Runnable tick=new Runnable(){public void run(){try{JSONObject s=Sessions.active(MovementService.this);if(s==null||!id.equals(s.optString("id"))){stopSelf();return;}handler.postDelayed(this,15_000);}catch(Exception e){stopSelf();}}};
+ public IBinder onBind(Intent i){return null;}
+ public int onStartCommand(Intent i,int flags,int startId){try{JSONObject s=Sessions.active(this);if(s==null||!s.optBoolean("movement")){stopSelf();return START_NOT_STICKY;}id=s.optString("id");Sessions.channels(this);Notification publicN=new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle("FindMe is active").setContentText("Open FindMe to manage reminders.").build();Notification n=new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle("Movement reminder is on").setContentText("GPS checks stay on this phone · tap to manage").setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicN).setContentIntent(Sessions.open(this,"home",24)).addAction(new Notification.Action.Builder(null,"Stop",Sessions.command(this,Sessions.STOP,id,23)).build()).build();startForeground(Sessions.MONITOR,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);lm=getSystemService(LocationManager.class);if(!lm.isProviderEnabled(LocationManager.GPS_PROVIDER))throw new IllegalStateException("GPS off");lm.removeUpdates(this);lm.requestLocationUpdates(LocationManager.GPS_PROVIDER,10_000,0,this);running=true;handler.removeCallbacks(tick);handler.post(tick);return START_NOT_STICKY;}catch(Exception e){Sessions.stop(this);stopSelf();return START_NOT_STICKY;}}
+ public void onLocationChanged(Location l){try{JSONObject s=Sessions.active(this);if(s==null||!id.equals(s.optString("id"))){stopSelf();return;}long now=SystemClock.elapsedRealtime();if(s.optBoolean("due")||now<s.optLong("snooze")){gate.reset();return;}if(!Core.fresh(SystemClock.elapsedRealtimeNanos(),l.getElapsedRealtimeNanos())||l.getElapsedRealtimeNanos()<=lastFix||l.isFromMockProvider()){gate.reset();return;}lastFix=l.getElapsedRealtimeNanos();float[] distance=new float[1];Location.distanceBetween(s.getDouble("lat"),s.getDouble("lon"),l.getLatitude(),l.getLongitude(),distance);if(gate.sample(distance[0],l.hasAccuracy()?l.getAccuracy():Float.POSITIVE_INFINITY,(float)s.optDouble("accuracy",999),s.optInt("distance",250),l.getElapsedRealtimeNanos()/1_000_000L))Sessions.prompt(this,s);}catch(Exception e){Sessions.stop(this);}}
+ public void onProviderDisabled(String provider){gate.reset();}
+ public void onProviderEnabled(String provider){}
+ public void onStatusChanged(String p,int status,Bundle extras){}
+ public void onDestroy(){running=false;handler.removeCallbacksAndMessages(null);if(lm!=null)lm.removeUpdates(this);super.onDestroy();}
+}

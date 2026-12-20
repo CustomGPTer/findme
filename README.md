@@ -8,6 +8,29 @@
 
 <p align="center"><img src="screens/findme-1.webp" width="220" alt="FindMe screen 1"> <img src="screens/findme-2.webp" width="220" alt="FindMe screen 2"> <img src="screens/findme-3.webp" width="220" alt="FindMe screen 3"></p>
 
+## Open source
+
+FindMe is free and open source under the [GNU GPL version 3](LICENSE), with the additional terms in [NOTICE](NOTICE). Anyone can read the code, check what it does and build it themselves.
+
+- **Source code:** the [`FindMe/`](FindMe/) folder.
+- **How it is secured:** [SECURITY.md](SECURITY.md) explains what it protects against and how.
+- **Every release is checked:** the [Verify release](../../actions/workflows/verify.yml) workflow builds FindMe from this code and confirms the published APK matches it file for file (apart from its signature).
+- **Forks are welcome,** but they must keep the credit "Based on FindMe by Jonathan Jackson – torusapps.com" in their About screen, use their own name and icon, and stay under GPL-3.0.
+- **Questions and ideas:** [Torus Apps community](https://github.com/CustomGPTer/torus-community/discussions).
+
+### Build it yourself
+
+Python 3, JDK 21 and the Android SDK (build tools 37.0.0, platform 37.2), on Linux or WSL. Make a `toolchain` folder in `FindMe` holding `jdk`, `sdk/build-tools/37.0.0`, `sdk/platforms/android-37.2` and `ecj-3.42.0.jar` (links are fine), then:
+
+```
+cd FindMe
+FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/build.py
+FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/test.py
+python3 ../.github/verify_apk.py FindMe.apk build/FindMe_1.0.3-unsigned.apk
+```
+
+Without the private key in `private/`, the build stops with an unsigned APK. The last line compares your build with an APK downloaded from torusapps.com or the Releases page.
+
 ## About FindMe
 
 FindMe gets a GPS fix on your phone and turns it into a message with Google Maps and Waze links for WhatsApp, text or email. No live tracking: optional reminders ask if you have moved. It has no internet permission.

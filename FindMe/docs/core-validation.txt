@@ -1,0 +1,4 @@
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m
+PASS: 31 core checks
+PASS: manifest, network absence, backup, encryption and component checks

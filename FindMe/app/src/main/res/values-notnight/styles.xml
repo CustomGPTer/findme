@@ -1,0 +1,6 @@
+<resources>
+ <!-- Light phones: the window and Android 12+ splash open on FindMe's light background, so there is no dark flash. -->
+ <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+  <item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">true</item><item name="android:colorAccent">#53E3C2</item><item name="android:windowBackground">#F5F8F8</item><item name="android:windowActionModeOverlay">true</item><item name="android:windowLightNavigationBar">true</item><item name="android:windowSplashScreenBackground">#F5F8F8</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item><item name="android:windowSplashScreenIconBackgroundColor">@color/launcher_bg</item><item name="android:windowOptOutEdgeToEdgeEnforcement">false</item>
+ </style>
+</resources>
