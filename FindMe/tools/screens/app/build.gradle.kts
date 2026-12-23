@@ -3,10 +3,14 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 plugins { id("com.android.application") }
 val SRC = rootDir.resolve("../../app/src/main").canonicalPath
+// The version comes from the app's own manifest, so these pictures always show the release being checked.
+val manifest = rootDir.resolve("../../app/src/main/AndroidManifest.xml").readText()
+val code = Regex("versionCode=\"(\\d+)\"").find(manifest)!!.groupValues[1].toInt()
+val release = Regex("versionName=\"([^\"]+)\"").find(manifest)!!.groupValues[1]
 android {
     namespace = "com.jonjackson.findme"
     compileSdk = 36
-    defaultConfig { applicationId = "com.jonjackson.findme"; minSdk = 29; targetSdk = 36; versionCode = 101; versionName = "1.0.1" }
+    defaultConfig { applicationId = "com.jonjackson.findme"; minSdk = 29; targetSdk = 36; versionCode = code; versionName = release }
     sourceSets["main"].java.srcDirs(SRC + "/java")
     sourceSets["main"].res.srcDirs(SRC + "/res")
     sourceSets["main"].manifest.srcFile("src/main/AndroidManifest.xml")

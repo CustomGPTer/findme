@@ -4,5 +4,11 @@
 package com.jonjackson.findme;
 import android.content.*;import org.json.JSONObject;
 public class ReminderReceiver extends BroadcastReceiver {
- public void onReceive(Context c,Intent i){try{JSONObject s=Sessions.active(c);if(s==null||!s.optString("id").equals(i.getStringExtra("session")))return;String a=i.getAction();if(Sessions.STOP.equals(a)||Sessions.EXPIRE.equals(a))Sessions.stop(c);else if(Sessions.STILL.equals(a))Sessions.still(c,s);else if(Sessions.CHECK.equals(a))Sessions.prompt(c,s);}catch(Exception ignored){/* No location or personal information is logged. */}}
+ public void onReceive(Context c,Intent i){
+  try{
+   JSONObject s=Sessions.active(c);String id=i.getStringExtra("session"),a=i.getAction();
+   if(s!=null&&s.optString("id").equals(id)){if(Sessions.STOP.equals(a)||Sessions.EXPIRE.equals(a))Sessions.stop(c);else if(Sessions.STILL.equals(a))Sessions.still(c,id);else if(Sessions.CHECK.equals(a))Sessions.prompt(c,id);}
+   Vault.flush();
+  }catch(Exception e){/* No location or personal information is logged. */if(Sessions.STOP.equals(i.getAction()))Sessions.stop(c);}
+ }
 }

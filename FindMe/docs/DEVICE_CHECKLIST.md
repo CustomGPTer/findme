@@ -1,4 +1,6 @@
-# Physical-device checks — FindMe 1.0.0
+# Physical-device checks
+
+> Written for 1.0.0. The same checks apply to later versions.
 
 These are remaining checks to perform on actual phones, particularly the Galaxy S23. Emulator checks are not evidence that these have already passed.
 

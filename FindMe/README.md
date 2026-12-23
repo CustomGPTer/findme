@@ -1,4 +1,4 @@
-# FindMe 1.0.1
+# FindMe 1.0.4
 
 Privacy by design. Android 10+ (minimum API 29; target API 36).
 
@@ -27,7 +27,7 @@ python3 tools/test.py
 python3 tools/build.py
 ```
 
-Output: `build/FindMe_<version>.apk` (version from the manifest, now 1.0.1).
+Output: `build/FindMe_<version>.apk` (version from the manifest, now 1.0.4).
 
 The separate source archive deliberately excludes private signing material and the large toolchain. Set `FINDME_TOOLCHAIN` to a compatible copy of the supplied toolchain, and restore `private/` from your private recovery bundle to build updates with the same certificate. For pure core tests, the supplied toolchain belongs at `toolchain/`.
 
@@ -35,7 +35,7 @@ Do not change package name `com.jonjackson.findme` or the original signing key w
 
 ## Validation
 
-See `docs/VALIDATION.md` and the device evidence files for actual results and remaining device checks. `tools/build_validation.py` builds a separate instrumentation APK; it is not part of the user app and never needs to be installed by ordinary users.
+Run `tools/test.py` for the core and privacy checks, and the tests in `tools/screens/` for the screens and services. `docs/VALIDATION.md`, `docs/core-validation.txt` and `docs/release/` are the record of the first release, 1.0.0, and are kept as they were. `docs/DEVICE_CHECKLIST.md` is the list to go through on a real phone. `tools/build_validation.py` builds a separate instrumentation APK; it is not part of the user app and never needs to be installed by ordinary users.
 
 ## Permissions
 
@@ -61,3 +61,14 @@ The toolchain retains its own notices and licences. Android is a Google platform
 - Adaptive launcher icon with a themed (monochrome) layer.
 - Fixes: Custom distance from the list opens the distance box; saved custom distances show their metres; theme, accent and session length labels; accent picker ticks the current colour; minutes remaining rounds up; "Developed by Jonathan Jackson ©".
 - `tools/screens/` is a Gradle wrapper with a Robolectric test that draws every screen for the website (`gradle :app:testDebugUnitTest --tests "*ShotsTest"`, pictures in `app/build/shots`). It is not part of the app build.
+
+## 1.0.4 (23 December 2026)
+
+- Reminders: starting a new session no longer loses the old one if the start fails, and the message is only cleared once the session is running. A prompt always belongs to the session it was sent for.
+- Movement reminders say what they are doing: waiting for GPS, checking, or GPS off. Readings with a gap between them no longer count together.
+- The message always says how accurate the position is, and a new fix only replaces the one on screen if it is better or newer.
+- Saving is done in one place, in order, off the main thread, with a clear message and a retry if the phone refuses.
+- FindMe has its own lock screen, so the phone's prompt closing does not leave a blank page. What was on screen survives turning the phone or changing the theme.
+- Layouts fit short windows, large text and split screen, and the artwork keeps its proportions.
+- Tagged for Torus Apps, so it shows there as installed and gets its updates.
+- Tests: `tests/CoreTest.java` covers the new rules and `tools/screens/` has a test for each fault fixed.

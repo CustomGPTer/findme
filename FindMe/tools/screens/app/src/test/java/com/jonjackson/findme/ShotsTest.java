@@ -44,9 +44,11 @@ public class ShotsTest {
     @Implements(Vault.class)
     public static class ShadowVault {
         static String store = "{}";
-        @Implementation protected static JSONObject read(Context c) { try { return new JSONObject(store); } catch (Exception e) { throw new IllegalStateException(e); } }
-        @Implementation protected static void write(Context c, JSONObject o) { store = o.toString(); }
-        @Implementation protected static void reset(Context c) { store = "{}"; }
+        static boolean failLoad = false, failSave = false;
+        @Implementation protected static JSONObject load(Context c) { if (failLoad) throw new IllegalStateException("load"); try { return new JSONObject(store); } catch (Exception e) { throw new IllegalStateException(e); } }
+        @Implementation protected static void save(Context c, String json) { if (failSave) throw new IllegalStateException("full"); store = json; }
+        /** What a phone would hold after a restart: only what was written. */
+        static void set(String json) { Vault.flush(); store = json; failLoad = failSave = false; Vault.forget(); }
     }
 
     static final File OUT = new File("build/shots");
@@ -57,7 +59,7 @@ public class ShotsTest {
         throw new NoSuchMethodException(name);
     }
     Object field(String name) throws Exception { Field f = MainActivity.class.getDeclaredField(name); f.setAccessible(true); return f.get(a); }
-    void idle() { ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS); }
+    void idle() { Vault.flush(); ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS); }
 
     void shot(String name, int scrollY) throws Exception {
         ScrollView sv = (ScrollView) field("scroll");
@@ -82,13 +84,13 @@ public class ShotsTest {
         Application app = ApplicationProvider.getApplicationContext();
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, "android.permission.POST_NOTIFICATIONS");
         shadowOf(app.getSystemService(LocationManager.class)).setProviderEnabled(LocationManager.GPS_PROVIDER, true);
-        ShadowVault.store = "{\"onboarded\":true,\"name\":\"Jon\",\"theme\":\"dark\",\"reduced\":true}";
+        ShadowVault.set("{\"onboarded\":true,\"name\":\"Jon\",\"theme\":\"dark\",\"reduced\":true}");
         ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup();
         a = c.get(); idle();
         assertEquals("home", field("page"));
         shot("01_home", 0);
 
-        call("showShare", false);
+        call("newShare");
         ((EditText) field("noteInput")).setText("Beside the main entrance");
         ((EditText) field("recipientInput")).setText("Sarah");
         a.onLocationChanged(fix()); idle();
@@ -106,12 +108,12 @@ public class ShotsTest {
         assertEquals("confirm", field("page"));
         shot("05_confirm", 0);
 
-        call("beginReminder", Sessions.prepared(a));
+        call("beginReminder", Sessions.prepared(a).optString("id"));
         assertNotNull("reminder started", Sessions.active(a));
         assertEquals("home", field("page"));
         shot("06_active", 520);
 
-        Sessions.prompt(a, Sessions.active(a)); call("home");
+        Sessions.prompt(a, Sessions.active(a).optString("id")); call("home");
         assertTrue(Sessions.active(a).optBoolean("due"));
         shot("07_due", 520);
 
@@ -119,10 +121,12 @@ public class ShotsTest {
         shot("08_settings", 0);
         shot("09_about", -1);
 
-        call("moreApps");
-        assertEquals("more", field("page"));
-        shot("10_moreapps", 0);
-        shot("11_moreapps_end", -1);
+        // More apps opens the website in the browser; FindMe itself stays on Settings
+        call("web", "https://torusapps.com/");
+        android.content.Intent site = shadowOf(a).getNextStartedActivity();
+        while (site != null && !android.content.Intent.ACTION_VIEW.equals(site.getAction())) site = shadowOf(a).getNextStartedActivity();
+        assertNotNull(site); assertEquals("https://torusapps.com/", site.getDataString());
+        assertEquals("settings", field("page"));
 
         call("privacy");
         shot("12_privacy", 0);
@@ -130,7 +134,7 @@ public class ShotsTest {
         shot("13_help", -1);
 
         Sessions.stop(a);
-        JSONObject s = new JSONObject(ShadowVault.store); s.put("theme", "light"); ShadowVault.store = s.toString();
+        Vault.put(a, "theme", "light");
         call("home");
         shot("14_home_light", 0);
         call("settings");

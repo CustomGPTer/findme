@@ -4,7 +4,7 @@
 # Forks must keep the torusapps.com credit. See NOTICE.
 from pathlib import Path
 import subprocess,os,xml.etree.ElementTree as ET,re
-ROOT=Path(__file__).resolve().parents[1];TC=ROOT/'toolchain';OUT=ROOT/'build/core-tests';OUT.mkdir(parents=True,exist_ok=True)
+ROOT=Path(__file__).resolve().parents[1];TC=Path(os.environ.get('FINDME_TOOLCHAIN',ROOT/'toolchain'));OUT=ROOT/'build/core-tests';OUT.mkdir(parents=True,exist_ok=True)
 java=TC/'jdk/bin/java'
 if not os.access(java,os.X_OK):java.chmod(java.stat().st_mode|0o111)
 subprocess.run([str(java),'-jar',str(TC/'ecj-3.42.0.jar'),'-1.8','-nowarn','-d',str(OUT),str(ROOT/'app/src/main/java/com/jonjackson/findme/Core.java'),str(ROOT/'tests/CoreTest.java')],check=True)

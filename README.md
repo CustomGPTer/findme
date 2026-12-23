@@ -26,7 +26,7 @@ Python 3, JDK 21 and the Android SDK (build tools 37.0.0, platform 37.2), on Lin
 cd FindMe
 FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/build.py
 FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/test.py
-python3 ../.github/verify_apk.py FindMe.apk build/FindMe_1.0.3-unsigned.apk
+python3 ../.github/verify_apk.py FindMe.apk build/FindMe_1.0.4-unsigned.apk
 ```
 
 Without the private key in `private/`, the build stops with an unsigned APK. The last line compares your build with an APK downloaded from torusapps.com or the Releases page.

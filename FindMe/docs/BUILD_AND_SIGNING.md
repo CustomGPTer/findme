@@ -1,5 +1,7 @@
 # Build and signing recovery
 
+> The file names below are from 1.0.0. The build takes the version from the manifest, so the output is `build/FindMe_<version>.apk`.
+
 1. Extract the private recovery ZIP on a Linux x86_64 machine (or suitable WSL environment).
 2. Keep `FindMe/toolchain/`, `FindMe/private/`, source and tools together.
 3. Run `python3 tools/test.py`, then `python3 tools/build.py` from `FindMe/`.

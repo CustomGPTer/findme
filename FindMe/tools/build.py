@@ -39,7 +39,7 @@ def main():
  import re as _re;version=_re.search(r'android:versionName="([^"]+)"',(ROOT/'app/src/main/AndroidManifest.xml').read_text()).group(1);out=BUILD/f'FindMe_{version}.apk'
  ks=ROOT/'private/findme-release.p12';kt='PKCS12'
  if not ks.is_file():ks=ROOT/'private/findme-release.jks';kt='JKS'
- subprocess.run([str(BT/'apksigner'),'sign','--ks',str(ks),'--ks-type',kt,'--ks-key-alias',s['alias'],'--ks-pass','env:FINDME_STORE_PASS','--key-pass','env:FINDME_KEY_PASS','--out',str(out),str(BUILD/'aligned.apk')],check=True,env=env)
+ subprocess.run([str(BT/'apksigner'),'sign','--ks',str(ks),'--ks-type',kt,'--ks-key-alias',s['alias'],'--ks-pass','env:FINDME_STORE_PASS','--key-pass','env:FINDME_KEY_PASS','--v1-signing-enabled','false','--v2-signing-enabled','false','--v3-signing-enabled','true','--out',str(out),str(BUILD/'aligned.apk')],check=True,env=env)
  run(BT/'apksigner','verify','--verbose',out)
  print(out)
 if __name__=='__main__':main()

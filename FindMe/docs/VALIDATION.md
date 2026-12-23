@@ -1,5 +1,7 @@
 # FindMe 1.0.0 validation
 
+> This is the record of the first release, 1.0.0. For the current version run `tools/test.py` and the tests in `tools/screens/`.
+
 24 November 2026
 
 ## Completed

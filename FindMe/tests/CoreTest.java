@@ -14,15 +14,20 @@ public final class CoreTest {
   check(Core.clean("  Jon\u0000  ",60).equals("Jon"),"control character removed");
   check(Core.clean("abcdefgh",3).equals("abc"),"message field limit");
   TimeZone.setDefault(TimeZone.getTimeZone("Europe/London"));
-  String m=Core.message("Jon","Main entrance",1795528800000L,53.48,-2.24,12,false);
+  String m=Core.message("Jon","Main entrance",1795528800000L,53.48,-2.24,12);
   check(m.contains("Jon has shared a location with you."),"sender name");check(m.contains("Main entrance"),"meeting note");check(m.contains("GPS accuracy: about 12 m"),"accuracy disclosed");check(m.contains("Fixed location, not live tracking."),"snapshot disclosure");check(!m.contains("utm_")&&!m.contains("findme.com"),"no tracking or intermediary");
-  check(Core.message("","",0,0,0,5,true).startsWith("I've shared"),"no-name message");
+  check(Core.message("","",0,0,0,5).startsWith("I've shared"),"no-name message");
   check(Core.fresh(130_000_000_000L,10_000_000_000L),"freshness at boundary");check(!Core.fresh(130_000_000_001L,10_000_000_000L),"stale fix rejected");check(!Core.fresh(10L,20L),"future monotonic fix rejected");check(!Core.fresh(10L,0L),"missing timestamp rejected");
   Core.MovementGate g=new Core.MovementGate();
   check(!g.sample(280,10,12,250,0),"first movement sample never triggers");check(!g.sample(280,10,12,250,10_000),"second sample never triggers");check(!g.sample(280,10,12,250,29_999),"30s confirmation boundary");check(g.sample(280,10,12,250,30_000),"confirmed real movement");
   g.reset();check(!g.sample(260,10,12,250,0),"accuracy overlap cannot trigger");g.sample(280,10,12,250,0);check(!g.sample(280,100,12,250,30_000),"poor accuracy resets evidence");check(!g.sample(280,10,12,250,40_000),"fresh evidence after noisy sample");check(!g.sample(280,10,12,250,50_000),"confirmation restarts after noise");check(g.sample(280,10,12,250,70_000),"confirmation eventually resumes");
   g.reset();check(!g.sample(1000,10,Float.NaN,250,0),"invalid baseline rejected");check(!g.sample(1000,10,Float.NaN,250,10_000),"invalid baseline rejected twice");check(!g.sample(1000,10,Float.NaN,250,30_000),"invalid baseline never triggers");
   g.reset();g.sample(1000,10,10,250,0);check(!g.sample(1000,10,10,250,40_000),"two widely separated samples insufficient");check(g.sample(1000,10,10,250,41_000),"three confirmed samples");
+  for(float metres:new float[]{25,100,101,150})check(Core.message("Jon","",0,1,1,metres).contains("GPS accuracy: about "+(int)metres+" m"),"accuracy is always in the message");
+  g.reset();check(!g.sample(400,12,12,250,0)&&!g.sample(400,12,12,250,10_000),"evidence begins");check(!g.sample(400,12,12,250,900_000),"a long loss of signal starts the evidence again");check(!g.sample(400,12,12,250,910_000)&&!g.sample(400,12,12,250,920_000)&&g.sample(400,12,12,250,930_000),"a continuous half minute after the gap counts");
+  long sec=1_000_000_000L;
+  check(!Core.answers(100*sec,10*sec),"a fix from before the search is not an answer");check(Core.answers(100*sec,100*sec),"a fix from the search is");
+  check(Core.replaces(30,0,20,sec,0),"a closer fix wins");check(!Core.replaces(30,0,40,sec,5),"a wider fix in the same place does not");check(Core.replaces(30,0,40,sec,200),"a fix clearly somewhere else wins");check(Core.replaces(30,0,45,20*sec,10),"a newer reasonable fix wins in time");check(!Core.replaces(30,5*sec,10,4*sec,0),"an older fix never wins");
   System.out.println("PASS: "+count+" core checks");
  }
 }

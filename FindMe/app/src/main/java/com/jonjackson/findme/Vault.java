@@ -22,16 +22,56 @@ public final class Vault {
   gen.init(new KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
   return gen.generateKey();
  }
- public static synchronized JSONObject read(Context c) {
+ /** Changes the whole of the stored data in one go. */
+ public interface Edit { void to(JSONObject all) throws org.json.JSONException; }
+
+ // What is stored is held in memory after the first read. Changes show there at once, and one worker encrypts and
+ // writes them in order, so screens never wait for storage. If a write fails the change is kept here to try again.
+ private static JSONObject held;
+ private static boolean unsaved;
+ private static Runnable onFailure;
+ private static final java.util.concurrent.ExecutorService WORKER=java.util.concurrent.Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"vault");t.setDaemon(true);return t;});
+ private static final android.os.Handler MAIN=new android.os.Handler(android.os.Looper.getMainLooper());
+
+ private static JSONObject load(Context c) {
   String raw=c.getSharedPreferences("vault",0).getString("cipher",null);if(raw==null)return new JSONObject();
   try{String[] p=raw.split(":");Cipher ci=Cipher.getInstance("AES/GCM/NoPadding");ci.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(p[0],2)));return new JSONObject(new String(ci.doFinal(Base64.decode(p[1],2)),"UTF-8"));}
   catch(Exception e){throw new IllegalStateException("Private storage could not be unlocked. Reset FindMe in Android settings to start again.",e);}
  }
- public static synchronized void write(Context c,JSONObject obj) {
-  try{Cipher ci=Cipher.getInstance("AES/GCM/NoPadding");ci.init(Cipher.ENCRYPT_MODE,key());String raw=Base64.encodeToString(ci.getIV(),2)+":"+Base64.encodeToString(ci.doFinal(obj.toString().getBytes("UTF-8")),2);if(!c.getSharedPreferences("vault",0).edit().putString("cipher",raw).commit())throw new IllegalStateException("Storage is full");}
+ private static void save(Context c,String json) {
+  try{Cipher ci=Cipher.getInstance("AES/GCM/NoPadding");ci.init(Cipher.ENCRYPT_MODE,key());String raw=Base64.encodeToString(ci.getIV(),2)+":"+Base64.encodeToString(ci.doFinal(json.getBytes("UTF-8")),2);if(!c.getSharedPreferences("vault",0).edit().putString("cipher",raw).commit())throw new IllegalStateException("Storage is full");}
   catch(Exception e){throw new IllegalStateException("FindMe could not save private data.",e);}
  }
- public static synchronized void put(Context c,String k,Object value){try{JSONObject o=read(c);if(value==null)o.remove(k);else o.put(k,value);write(c,o);}catch(org.json.JSONException e){throw new IllegalStateException(e);}}
- public static synchronized JSONObject object(Context c,String k){return read(c).optJSONObject(k);}
- public static synchronized void reset(Context c){c.getSharedPreferences("vault",0).edit().clear().commit();try{KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);ks.deleteEntry(ALIAS);}catch(Exception ignored){}}
+ private static JSONObject copy(JSONObject o){try{return new JSONObject(o.toString());}catch(org.json.JSONException e){throw new IllegalStateException(e);}}
+ private static JSONObject all(Context c){if(held==null)held=load(c);return held;}
+
+ public static synchronized JSONObject read(Context c){return copy(all(c));}
+ public static synchronized JSONObject object(Context c,String k){JSONObject o=all(c).optJSONObject(k);return o==null?null:copy(o);}
+ public static void put(Context c,String k,Object value){edit(c,o->{if(value==null)o.remove(k);else o.put(k,value);});}
+ public static synchronized void edit(Context c,Edit e){
+  JSONObject next=copy(all(c));
+  try{e.to(next);}catch(org.json.JSONException x){throw new IllegalStateException(x);}
+  held=next;write(c);
+ }
+ private static void write(Context c){
+  Context app=c.getApplicationContext()==null?c:c.getApplicationContext();
+  WORKER.execute(()->{
+   String json;synchronized(Vault.class){if(held==null)return;json=held.toString();}
+   try{save(app,json);synchronized(Vault.class){unsaved=false;}}
+   catch(RuntimeException e){Runnable r;synchronized(Vault.class){unsaved=true;r=onFailure;}if(r!=null)MAIN.post(r);}
+  });
+ }
+ /** Tries again to write what couldn't be saved. */
+ public static synchronized void retry(Context c){if(held!=null)write(c);}
+ /** Told on the main thread each time a write fails. Pass null to stop. */
+ public static synchronized void watch(Runnable r){onFailure=r;}
+ /** Runs [then] on the main thread once everything asked for so far has been written, or has failed. */
+ public static void after(java.util.function.Consumer<Boolean> then){WORKER.execute(()->{boolean ok;synchronized(Vault.class){ok=!unsaved;}MAIN.post(()->then.accept(ok));});}
+ /** Waits briefly for outstanding writes. For receivers and services, whose process can end as soon as they return. */
+ public static boolean flush(){
+  try{WORKER.submit(()->{}).get(4,java.util.concurrent.TimeUnit.SECONDS);}catch(Exception e){return false;}
+  synchronized(Vault.class){return !unsaved;}
+ }
+ /** Forgets what is held in memory, as a new process would. */
+ static synchronized void forget(){held=null;unsaved=false;}
 }

@@ -9,11 +9,15 @@ public class Art extends View {
  public Art(Context c,int color,boolean light,boolean logoOnly){super(c);accent=color;this.light=light;this.logoOnly=logoOnly;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
  protected void onAttachedToWindow(){super.onAttachedToWindow();try{if(!logoOnly&&!Vault.read(getContext()).optBoolean("reduced")&&android.animation.ValueAnimator.areAnimatorsEnabled()){arrival=0;animator=android.animation.ValueAnimator.ofFloat(0,1);animator.setDuration(650);animator.setInterpolator(new android.view.animation.DecelerateInterpolator());animator.addUpdateListener(a->{arrival=(Float)a.getAnimatedValue();invalidate();});animator.start();}}catch(Exception ignored){arrival=1;}}
  protected void onDetachedFromWindow(){if(animator!=null)animator.cancel();super.onDetachedFromWindow();}
- protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();canvas.save();canvas.scale(w/360f,h/(logoOnly?360f:220f));
- if(logoOnly){pin(canvas,180,180,105);canvas.restore();return;}
- p.setShader(new LinearGradient(0,0,360,220,light?new int[]{0xFFE5F5EF,0xFFF0F7FA}:new int[]{0xFF15332F,0xFF102130,0xFF0C1C2C},null,Shader.TileMode.CLAMP));canvas.drawRoundRect(0,0,360,220,22,22,p);p.setShader(null);
- canvas.save();canvas.clipRect(0,0,360,220);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.7f);p.setColor(light?0x22739385:0x2563B69F);
- for(int i=-7;i<14;i++){Path path=new Path();path.moveTo(-100,i*24);path.cubicTo(100,i*24-80,110,i*24+180,450,i*24+25);canvas.drawPath(path,p);}p.setStyle(Paint.Style.FILL);
+ protected void onDraw(Canvas canvas){super.onDraw(canvas);float w=getWidth(),h=getHeight();
+ // one scale for both directions, centred, so circles stay round and lettering keeps its shape at any width
+ float s=Math.min(w/360f,h/(logoOnly?360f:220f));canvas.save();
+ if(logoOnly){canvas.translate((w-360*s)/2,(h-360*s)/2);canvas.scale(s,s);pin(canvas,180,180,105);canvas.restore();return;}
+ p.setShader(new LinearGradient(0,0,w,h,light?new int[]{0xFFE5F5EF,0xFFF0F7FA}:new int[]{0xFF15332F,0xFF102130,0xFF0C1C2C},null,Shader.TileMode.CLAMP));canvas.drawRoundRect(0,0,w,h,22*s,22*s,p);p.setShader(null);
+ Path edge=new Path();edge.addRoundRect(0,0,w,h,22*s,22*s,Path.Direction.CW);canvas.clipPath(edge);
+ float cover=Math.max(w/360f,h/220f);canvas.save();canvas.translate((w-360*cover)/2,(h-220*cover)/2);canvas.scale(cover,cover);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.7f);p.setColor(light?0x22739385:0x2563B69F);
+ for(int i=-7;i<14;i++){Path path=new Path();path.moveTo(-100,i*24);path.cubicTo(100,i*24-80,110,i*24+180,450,i*24+25);canvas.drawPath(path,p);}p.setStyle(Paint.Style.FILL);canvas.restore();
+ canvas.save();canvas.translate((w-360*s)/2,(h-220*s)/2);canvas.scale(s,s);
  p.setShader(new RadialGradient(238,95,110,new int[]{withAlpha(accent,45),withAlpha(accent,0)},null,Shader.TileMode.CLAMP));canvas.drawCircle(238,95,110,p);p.setShader(null);
  p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.8f);p.setColor(withAlpha(accent,55));canvas.drawOval(192,136,286,163,p);canvas.drawOval(177,127,301,172,p);p.setStyle(Paint.Style.FILL);
  pin(canvas,239,92-(1-arrival)*14,46*(.9f+.1f*arrival));

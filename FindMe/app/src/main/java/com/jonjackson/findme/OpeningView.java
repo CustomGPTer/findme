@@ -80,12 +80,25 @@ public final class OpeningView extends View {
     private float part(long start, long len) { return (t - start) / len; }
     private static int alpha(int color, float a) { return (color & 0x00FFFFFF) | (Math.round(255 * clamp(a)) << 24); }
 
+    /** Makes the text smaller if a line would be wider than the window. */
+    private void shrink(String s, float across) { float w = text.measureText(s); if (w > across && across > 0) text.setTextSize(text.getTextSize() * across / w); }
+
     @Override protected void onDraw(Canvas canvas) {
         float out = clamp((t - FADE_AT) / (TOTAL - FADE_AT));
         float glow = ease(part(160, 900)), ring = fastOutSlowIn(part(120, 780)), title = ease(part(380, 560)), line = ease(part(620, 520));
         // A damped spring from 0.92 to 1.
         float icon = 1f - 0.08f * (float) (Math.exp(-t / 170f) * Math.cos(t / 95f));
+        float sp = getResources().getDisplayMetrics().scaledDensity;
+        // The icon and the words under it are one group. If it won't fit below the middle it is centred as a whole,
+        // and on a very short window it is made smaller, so the words are never cut off.
+        float above = 66 * d, below = 66 * d + 26 * d + 34 * sp + 12 * d + 15 * sp + 21 * d + 4 * d;
+        float inTop = 0, inBottom = 0;
+        android.view.WindowInsets in = getRootWindowInsets();
+        if (in != null) { inTop = in.getSystemWindowInsetTop(); inBottom = in.getSystemWindowInsetBottom(); }
+        float room = getHeight() - inTop - inBottom - 16 * d;
+        float fit = Math.min(1f, room / (above + below));
         float cx = getWidth() / 2f, cy = getHeight() / 2f;
+        if (cy + below * fit > getHeight() - inBottom - 8 * d) cy = inTop + 8 * d + (room - (above + below) * fit) / 2 + above * fit;
         int fade = Math.round(255 * (1f - out));
 
         canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), fade);
@@ -98,7 +111,7 @@ public final class OpeningView extends View {
         }
         float grow = 1f + 0.05f * out;
         canvas.save();
-        canvas.scale(grow, grow, cx, cy);
+        canvas.scale(grow * fit, grow * fit, cx, cy);
 
         // Ring
         float rs = 132 * d, w = 3 * d;
@@ -126,19 +139,21 @@ public final class OpeningView extends View {
         canvas.restore();
 
         // Name, tagline and accent line, under the icon
-        float sp = getResources().getDisplayMetrics().scaledDensity;
+        float across = (getWidth() - 32 * d) / fit;
         float y = cy + 66 * d + 26 * d;
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
         text.setTextSize(34 * sp);
         text.setLetterSpacing((0.5f + 2.5f * (1f - title)) / 34f);
         text.setColor(alpha(ink, title));
+        shrink(name, across);
         float titleY = y + 34 * sp + (1f - title) * 18 * d;
         canvas.drawText(name, cx, titleY, text);
         text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         text.setTextSize(15 * sp);
         text.setLetterSpacing(0);
         text.setColor(alpha(ink, 0.66f * line));
+        shrink(tagline, across);
         float tagY = y + 34 * sp + 12 * d + 15 * sp + (1f - line) * 12 * d;
         canvas.drawText(tagline, cx, tagY, text);
         float lw = 56 * d * line;
