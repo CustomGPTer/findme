@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.jonjackson.findme" android:versionCode="104" android:versionName="1.0.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.jonjackson.findme" android:versionCode="105" android:versionName="1.0.5">
  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -9,7 +9,7 @@
  <uses-permission android:name="android.permission.VIBRATE"/>
  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  <queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent><intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent></queries>
- <application android:label="FindMe" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction" android:supportsRtl="true" android:usesCleartextTraffic="false">
+ <application android:label="FindMe" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/data_extraction" android:supportsRtl="true" android:localeConfig="@xml/locales_config" android:usesCleartextTraffic="false">
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
    <intent-filter>
@@ -18,7 +18,7 @@
    </intent-filter>
   </activity>
   <service android:name=".MovementService" android:exported="false" android:foregroundServiceType="location" android:stopWithTask="false"/>
-  <service android:name=".ShareTileService" android:label="FindMe · Share" android:icon="@drawable/ic_pin" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
+  <service android:name=".ShareTileService" android:label="@string/tile_label" android:icon="@drawable/ic_pin" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
   <receiver android:name=".ReminderReceiver" android:exported="false"/>
   <receiver android:name=".BootReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
  </application>

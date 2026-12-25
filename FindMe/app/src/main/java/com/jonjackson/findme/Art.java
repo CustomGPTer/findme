@@ -21,11 +21,12 @@ public class Art extends View {
  p.setShader(new RadialGradient(238,95,110,new int[]{withAlpha(accent,45),withAlpha(accent,0)},null,Shader.TileMode.CLAMP));canvas.drawCircle(238,95,110,p);p.setShader(null);
  p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.8f);p.setColor(withAlpha(accent,55));canvas.drawOval(192,136,286,163,p);canvas.drawOval(177,127,301,172,p);p.setStyle(Paint.Style.FILL);
  pin(canvas,239,92-(1-arrival)*14,46*(.9f+.1f*arrival));
- text(canvas,"A MOMENT. A MEETING.",22,30,9,light?0xFF45665D:0xFF9CBDB4,true);
- text(canvas,"Your location.",22,166,24,light?0xFF142A2A:0xFFF1FAF6,true);text(canvas,"Your choice.",22,195,24,accent,true);
- p.setColor(accent);canvas.drawCircle(23,66,2.8f,p);text(canvas,"NO LIVE TRACKING",32,69,8,light?0xFF45665D:0xFFA8C6BC,true);
+ text(canvas,Str.t(R.string.a_moment_a_meeting),22,30,9,light?0xFF45665D:0xFF9CBDB4,true,148);
+ text(canvas,Str.t(R.string.your_location),22,166,24,light?0xFF142A2A:0xFFF1FAF6,true,230);text(canvas,Str.t(R.string.your_choice),22,195,24,accent,true,316);
+ p.setColor(accent);canvas.drawCircle(23,66,2.8f,p);text(canvas,Str.t(R.string.no_live_tracking),32,69,8,light?0xFF45665D:0xFFA8C6BC,true,136);
  canvas.restore();canvas.restore();}
  private void pin(Canvas c,float x,float y,float r){p.setColor(withAlpha(accent,18));c.drawCircle(x,y,r*1.45f,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);p.setColor(withAlpha(accent,55));c.drawCircle(x,y,r*1.2f,p);p.setStyle(Paint.Style.FILL);Path path=new Path();path.moveTo(x,y+r*1.35f);path.cubicTo(x-r*1.8f,y-r*.2f,x-r*.85f,y-r*1.3f,x,y-r*1.3f);path.cubicTo(x+r*.85f,y-r*1.3f,x+r*1.8f,y-r*.2f,x,y+r*1.35f);p.setColor(accent);c.drawPath(path,p);p.setColor(light?0xFF173E35:0xFF10282A);c.drawCircle(x,y-r*.3f,r*.42f,p);p.setColor(0xFFFFFFFF);c.drawCircle(x,y-r*.3f,r*.15f,p);}
- private void text(Canvas c,String t,float x,float y,int size,int color,boolean bold){p.setColor(color);p.setTextSize(size);p.setTypeface(Typeface.create("sans-serif"+(bold?"-medium":""),0));c.drawText(t,x,y,p);}
+ /** Draws a line of words, a little smaller if it would run past [room]. */
+ private void text(Canvas c,String t,float x,float y,int size,int color,boolean bold,float room){p.setColor(color);p.setTextSize(size);p.setTypeface(Typeface.create("sans-serif"+(bold?"-medium":""),0));float w=p.measureText(t);if(w>room)p.setTextSize(size*room/w);c.drawText(t,x,y,p);}
  private int withAlpha(int color,int alpha){return(color&0xffffff)|(alpha<<24);}
 }

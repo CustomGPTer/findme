@@ -15,12 +15,17 @@ public final class Core {
  public static String google(double lat,double lon) {return "https://www.google.com/maps/search/?api=1&query="+coordinates(lat,lon).replace(",","%2C");}
  public static String waze(double lat,double lon) {return "https://www.waze.com/ul?ll="+coordinates(lat,lon).replace(",","%2C")+"&navigate=yes";}
  public static String clean(String s,int max) {return s==null?"":s.replaceAll("[\\p{Cntrl}&&[^\\n]]", "").trim().substring(0,Math.min(max,s.replaceAll("[\\p{Cntrl}&&[^\\n]]", "").trim().length()));}
- public static String message(String name,String note,long timestamp,double lat,double lon,float accuracy) {
+ /** What the shared message says, in the language being shown. The app takes it from res/values/strings.xml. */
+ public static final class Words {
+  final String fromMe,fromName,time,body;final Locale locale;
+  public Words(String fromMe,String fromName,String time,String body,Locale locale){this.fromMe=fromMe;this.fromName=fromName;this.time=time;this.body=body;this.locale=locale;}
+ }
+ public static String message(Words w,String name,String note,long timestamp,double lat,double lon,float accuracy) {
   String sender=clean(name,60); if(sender.isEmpty()) sender="I";
-  String time=new SimpleDateFormat("dd MMM yyyy, HH:mm z",Locale.UK).format(new Date(timestamp));
-  String intro=sender.equals("I")?"I've shared my location with you.":sender+" has shared a location with you.";
+  String time=new SimpleDateFormat(w.time,w.locale).format(new Date(timestamp));
+  String intro=sender.equals("I")?w.fromMe:String.format(Locale.US,w.fromName,sender);
   String n=clean(note,400);
-  return intro+"\nShared: "+time+(n.isEmpty()?"":"\n"+n)+"\n\nGoogle Maps:\n"+google(lat,lon)+"\n\nWaze:\n"+waze(lat,lon)+"\n\nCoordinates: "+coordinates(lat,lon)+"\nGPS accuracy: about "+Math.round(accuracy)+" m"+"\n\nFixed location, not live tracking.";
+  return String.format(Locale.US,w.body,intro,time,n.isEmpty()?"":"\n"+n,google(lat,lon),waze(lat,lon),coordinates(lat,lon),String.valueOf(Math.round(accuracy)));
  }
  public static boolean fresh(long nowNanos,long fixNanos) {long age=nowNanos-fixNanos; return fixNanos>0 && age>=0 && age<=120_000_000_000L;}
  /**

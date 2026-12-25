@@ -1,4 +1,4 @@
-# FindMe 1.0.4
+# FindMe 1.0.5
 
 Privacy by design. Android 10+ (minimum API 29; target API 36).
 
@@ -27,7 +27,7 @@ python3 tools/test.py
 python3 tools/build.py
 ```
 
-Output: `build/FindMe_<version>.apk` (version from the manifest, now 1.0.4).
+Output: `build/FindMe_<version>.apk` (version from the manifest, now 1.0.5).
 
 The separate source archive deliberately excludes private signing material and the large toolchain. Set `FINDME_TOOLCHAIN` to a compatible copy of the supplied toolchain, and restore `private/` from your private recovery bundle to build updates with the same certificate. For pure core tests, the supplied toolchain belongs at `toolchain/`.
 
@@ -72,3 +72,9 @@ The toolchain retains its own notices and licences. Android is a Google platform
 - Layouts fit short windows, large text and split screen, and the artwork keeps its proportions.
 - Tagged for Torus Apps, so it shows there as installed and gets its updates.
 - Tests: `tests/CoreTest.java` covers the new rules and `tools/screens/` has a test for each fault fixed.
+
+## 1.0.5 (25 December 2026)
+
+- Eight languages: English, French, Spanish, German, Portuguese (Brazil), Russian, Hindi and Simplified Chinese. Settings, Appearance, Language: Automatic follows the phone, or pick one. The choice is kept in the encrypted store with the other settings.
+- The wording is in `app/src/main/res/values*/strings.xml` and is read through `Str.java`. The shared message is written in the language being shown; its links and coordinates never change.
+- `tools/test.py` checks every language has the same wording, with the same values in it.

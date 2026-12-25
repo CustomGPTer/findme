@@ -22,3 +22,15 @@ assert not any(t in source for t in ['HttpURLConnection','WebView','new Socket('
 assert 'AES/GCM/NoPadding' in source and 'AndroidKeyStore' in source
 assert 'FLAG_SECURE' in source and 'FLAG_IMMUTABLE' in source
 print('PASS: manifest, network absence, backup, encryption and component checks')
+# every language has the same wording as English, with the same values in it
+RES=ROOT/'app/src/main/res'
+def wording(folder):
+ root=ET.parse(RES/folder/'strings.xml').getroot();return {n.attrib['name']:n.text or '' for n in root.findall('string')},{n.attrib['name']:[i.text for i in n] for n in root.findall('plurals')}
+english,counted=wording('values');values=lambda s:sorted(re.findall(r'%\d\$s',s))
+for folder in ('values-b+zh+Hans','values-de','values-es','values-fr','values-pt','values-ru','values-hi'):
+ there,plural=wording(folder);assert set(there)==set(english)-{'app_name'},(folder,set(there)^set(english));assert set(plural)==set(counted),folder
+ for name,text in there.items():assert values(text)==values(english[name]),(folder,name)
+core=(ROOT/'tests/CoreTest.java').read_text()
+for name in ('message_from_me','message_from_name','message_time','message_body'):assert '"'+english[name].replace("\\'","'")+'"' in core,name
+assert {n.attrib[ns+'name'] for n in ET.parse(RES/'xml/locales_config.xml').getroot()}=={'en','zh-CN','de','es','fr','pt-BR','ru','hi'}
+print('PASS: wording in eight languages')

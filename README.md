@@ -26,7 +26,7 @@ Python 3, JDK 21 and the Android SDK (build tools 37.0.0, platform 37.2), on Lin
 cd FindMe
 FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/build.py
 FINDME_TOOLCHAIN="$PWD/toolchain" python3 tools/test.py
-python3 ../.github/verify_apk.py FindMe.apk build/FindMe_1.0.4-unsigned.apk
+python3 ../.github/verify_apk.py FindMe.apk build/FindMe_1.0.5-unsigned.apk
 ```
 
 Without the private key in `private/`, the build stops with an unsigned APK. The last line compares your build with an APK downloaded from torusapps.com or the Releases page.
@@ -51,6 +51,7 @@ FindMe gets a GPS fix on your phone and turns it into a message with Google Maps
 
 - **Shortcut and tile:** A home-screen shortcut and a Quick Settings tile open the sharing screen, ready for you to check and send.
 - **Made to fit you:** Dark, light or follow-system themes, four accent colours, reduced motion and haptics you can switch off. Text follows Android's size setting.
+- **Eight languages:** English, French, Spanish, German, Portuguese (Brazil), Russian, Hindi and Simplified Chinese. It follows your phone, or pick one in Settings, Appearance, Language.
 
 ### Private by design
 

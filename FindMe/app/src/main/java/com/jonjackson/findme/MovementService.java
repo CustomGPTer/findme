@@ -18,11 +18,16 @@ public class MovementService extends Service implements LocationListener {
   handler.postDelayed(this,15_000);
  }catch(Exception e){stopSelf();}}};
  public IBinder onBind(Intent i){return null;}
+ private static volatile MovementService live;
+ @Override protected void attachBaseContext(Context base){super.attachBaseContext(base);Str.init(base);live=this;}
+ /** Puts the notification into the language just chosen. */
+ static void reword(){MovementService s=live;if(s!=null&&running){Sessions.channels(s);s.getSystemService(NotificationManager.class).notify(Sessions.MONITOR,s.notification(state));}}
+ @Override public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);reword();}
 
- private static String words(int st){return st==NO_GPS?"Paused · Location is switched off":st==WAITING?"Waiting for a GPS signal":"GPS checks stay on this phone · tap to manage";}
+ private static String words(int st){return st==NO_GPS?Str.t(R.string.paused_location_is_switched_off):st==WAITING?Str.t(R.string.waiting_for_a_gps_signal):Str.t(R.string.gps_checks_stay_on_this_phone);}
  private Notification notification(int st){
-  Notification publicN=new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle("FindMe is active").setContentText("Open FindMe to manage reminders.").build();
-  return new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle(st==NO_GPS?"Movement reminder is paused":"Movement reminder is on").setContentText(words(st)).setOnlyAlertOnce(true).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicN).setContentIntent(Sessions.open(this,"home",24)).addAction(new Notification.Action.Builder(null,"Stop",Sessions.command(this,Sessions.STOP,id,23)).build()).build();
+  Notification publicN=new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle(Str.t(R.string.findme_is_active)).setContentText(Str.t(R.string.open_findme_to_manage_reminders)).build();
+  return new Notification.Builder(this,"monitor").setSmallIcon(R.drawable.ic_pin).setContentTitle(st==NO_GPS?Str.t(R.string.movement_reminder_is_paused):Str.t(R.string.movement_reminder_is_on)).setContentText(words(st)).setOnlyAlertOnce(true).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicN).setContentIntent(Sessions.open(this,"home",24)).addAction(new Notification.Action.Builder(null,Str.t(R.string.stop),Sessions.command(this,Sessions.STOP,id,23)).build()).build();
  }
  private void show(int st){if(st==state)return;state=st;getSystemService(NotificationManager.class).notify(Sessions.MONITOR,notification(st));Runnable r=Sessions.changed;if(r!=null)handler.post(r);}
  private void report(boolean ok){java.util.function.Consumer<Boolean> r=started;if(r!=null)handler.post(()->r.accept(ok));}
@@ -62,5 +67,5 @@ public class MovementService extends Service implements LocationListener {
  public void onProviderDisabled(String provider){gate.reset();if(running)show(NO_GPS);}
  public void onProviderEnabled(String provider){gate.reset();if(running){lastSeen=SystemClock.elapsedRealtime();show(WAITING);}}
  public void onStatusChanged(String p,int status,Bundle extras){}
- public void onDestroy(){running=false;state=OFF;handler.removeCallbacksAndMessages(null);if(lm!=null)lm.removeUpdates(this);Vault.flush();super.onDestroy();}
+ public void onDestroy(){live=null;running=false;state=OFF;handler.removeCallbacksAndMessages(null);if(lm!=null)lm.removeUpdates(this);Vault.flush();super.onDestroy();}
 }
